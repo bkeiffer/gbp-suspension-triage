@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Business Profile Suspension Triage | Mapline Ops</title>
+  <meta name="description" content="Free Google Business Profile suspension triage tool: spot likely policy triggers, verify business-type evidence readiness, and export a pre-appeal action plan. Runs 100% in your browser with zero Google login." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#F8FAFC" />
+  <meta name="author" content="Mapline Ops" />
+  <link rel="canonical" href="https://maplineops-gbp-triage.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Mapline Ops" />
+  <meta property="og:url" content="https://maplineops-gbp-triage.pages.dev/" />
+  <meta property="og:title" content="Google Business Profile Suspension Triage | Mapline Ops" />
+  <meta property="og:description" content="Spot likely GBP suspension triggers, check evidence readiness for your business model, and export a structured pre-appeal plan. Free, private, client-side only." />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Google Business Profile Suspension Triage | Mapline Ops" />
+  <meta name="twitter:description" content="Free pre-appeal triage tool for a suspended Google Business Profile: likely triggers, evidence checklist, readiness score. No Google login required." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Mapline Ops GBP Suspension Triage Tool",
+    "url": "https://maplineops-gbp-triage.pages.dev/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any (web browser)",
+    "description": "Free pre-appeal triage tool for businesses with a suspended Google Business Profile. Mapline Ops is independent and not affiliated with Google.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "Mapline Ops", "email": "maplineops@gmail.com" }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --surface-muted: #F1F5F9;
+
+      --ink: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #526072;
+
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --emerald: #047857;
+      --emerald-hover: #065F46;
+      --emerald-text: #065F46;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --amber: #D97706;
+      --amber-text: #92400E;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --crimson: #DC2626;
+      --crimson-text: #991B1B;
+      --crimson-soft: #FEF2F2;
+      --crimson-border: #FECACA;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 999px;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      --shadow-hover: 0 2px 6px rgba(15, 23, 42, 0.06), 0 10px 24px -12px rgba(15, 23, 42, 0.12);
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 85% 380px at 50% -110px, rgba(4, 120, 87, 0.085), transparent 72%),
+        radial-gradient(ellipse 40% 240px at 88% -40px, rgba(16, 185, 129, 0.055), transparent 70%);
+      background-repeat: no-repeat;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: var(--emerald);
+      text-decoration: none;
+      transition: color 140ms var(--ease);
+    }
+    a:hover { color: var(--emerald-hover); text-decoration: underline; }
+
+    :focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      z-index: 200;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: var(--shadow-card);
+    }
+    .skip-link:focus {
+      top: 12px;
+      color: #FFFFFF;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* TOP NAVIGATION BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 60px;
+      padding: 10px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #047857 0%, #065F46 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .brand-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      line-height: 1.2;
+    }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .brand-divider {
+      width: 1px;
+      height: 15px;
+      background: var(--border-strong);
+    }
+    .brand-product {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .privacy-pill svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .privacy-pill-short { display: none; }
+
+    /* HERO */
+    .hero {
+      padding: 20px 0 16px;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--emerald-text);
+      margin: 0 0 8px;
+    }
+    .hero-eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.16);
+    }
+    .hero h1 {
+      margin: 0 0 7px;
+      font-size: clamp(1.48rem, 2.45vw, 2.02rem);
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      max-width: 820px;
+    }
+    .hero-sub {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 680px;
+    }
+    .hero-trust {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .hero-trust li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-trust svg {
+      width: 15px;
+      height: 15px;
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    /* HORIZONTAL STEP PROGRESS BAR */
+    .stepbar-wrap {
+      margin-bottom: 20px;
+    }
+    .stepbar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      padding: 6px;
+      margin: 0;
+      list-style: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-xs);
+    }
+    .stepbar li {
+      min-width: 0;
+    }
+    .step-tab {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      min-height: 46px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    .step-tab:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+    .step-tab.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald-text);
+      box-shadow: 0 1px 2px rgba(4, 120, 87, 0.06);
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .step-tab.active .step-num {
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+    .step-tab.done:not(.active) .step-num {
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+      border: 1px solid var(--emerald-border);
+    }
+    .step-tab-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.2;
+    }
+    .step-tab-label-long,
+    .step-tab-label-short {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .step-tab-label-short { display: none; }
+    .step-state {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald-text);
+      margin-top: 2px;
+    }
+    .step-state:empty { display: none; }
+
+    /* WORKSPACE 2-COLUMN LAYOUT */
+    .workstation {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 332px;
+      gap: 24px;
+      align-items: start;
+      padding-bottom: 56px;
+    }
+    .workbench {
+      min-width: 0;
+    }
+
+    .workbench-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 30px 32px;
+      animation: panelFade 180ms var(--ease);
+    }
+    .workbench-panel.hidden {
+      display: none;
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-header {
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .step-kicker {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--emerald-text);
+    }
+    .memo-ref {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .step-header h2 {
+      margin: 0 0 6px;
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .step-header h2:focus { outline: none; }
+    .step-desc {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    /* FORM INPUTS */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .text-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .label-hint {
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    input[type="text"],
+    textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 11px 14px;
+      min-height: 44px;
+      transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: #64748B;
+    }
+    input[type="text"]:hover,
+    textarea:hover {
+      border-color: #94A3B8;
+    }
+    input[type="text"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+    }
+
+    /* CHOICE CARDS (BUSINESS MODEL & PRIOR APPEALS) */
+    .choice-group {
+      border: 0;
+      padding: 0;
+      margin: 0 0 24px;
+    }
+    .choice-group:last-of-type {
+      margin-bottom: 0;
+    }
+    .choice-group legend {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+      padding: 0;
+    }
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .appeals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .appeals-grid .radio-card {
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 15px;
+    }
+    .appeals-grid .radio-icon {
+      width: 34px;
+      height: 34px;
+    }
+    .appeals-grid .radio-card-body {
+      padding-right: 0;
+    }
+
+    .radio-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      min-height: 76px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: border-color 150ms var(--ease), background-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 150ms var(--ease);
+    }
+    .radio-card:hover {
+      border-color: #94A3B8;
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-1px);
+    }
+    .radio-card:focus-within {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+    .radio-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      pointer-events: none;
+    }
+    .radio-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+    .radio-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    .radio-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-right: 22px;
+      min-width: 0;
+    }
+    .radio-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .radio-card-sub {
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--ink-secondary);
+    }
+    .radio-check {
+      position: absolute;
+      top: 13px;
+      right: 13px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 150ms var(--ease);
+    }
+    .radio-check svg {
+      width: 12px;
+      height: 12px;
+      color: #FFFFFF;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+    }
+
+    .radio-card.selected {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 1px var(--emerald), 0 4px 14px -6px rgba(4, 120, 87, 0.22);
+    }
+    .radio-card.selected .radio-icon {
+      background: #FFFFFF;
+      color: var(--emerald);
+      box-shadow: 0 1px 3px rgba(4, 120, 87, 0.14);
+    }
+    .radio-card.selected .radio-check {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+    .radio-card.selected .radio-check svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* CHECKBOX LISTS (RISK FLAGS & EVIDENCE) */
+    .check-fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+    .check-item:hover {
+      border-color: #94A3B8;
+      background: #FAFBFD;
+    }
+    .check-item.checked {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+    }
+    .check-item.flag-item.checked {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+    }
+    .check-item.flag-high.checked {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+    }
+    .check-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      margin: 1px 0 0;
+      flex-shrink: 0;
+      border-radius: 6px;
+      border: 1.5px solid #94A3B8;
+      background: var(--surface);
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+    .check-item input[type="checkbox"]::before {
+      content: "";
+      width: 11px;
+      height: 11px;
+      transform: scale(0);
+      transition: transform 120ms var(--ease);
+      background-color: #FFFFFF;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+    .check-item input[type="checkbox"]:checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+    .check-item.flag-item input[type="checkbox"]:checked {
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+    .check-item.flag-high input[type="checkbox"]:checked {
+      background: var(--crimson);
+      border-color: var(--crimson);
+    }
+    .check-item input[type="checkbox"]:checked::before {
+      transform: scale(1);
+    }
+    .check-body {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+    .check-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .check-desc {
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+    code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface-muted);
+      color: var(--ink);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    /* TAGS / PILLS */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      line-height: 1.5;
+    }
+    .tag-ok {
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+      border: 1px solid var(--emerald-border);
+    }
+    .tag-high {
+      background: var(--crimson-soft);
+      color: var(--crimson-text);
+      border: 1px solid var(--crimson-border);
+    }
+    .tag-med {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+    .tag-info {
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    /* BUTTONS */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-row.end {
+      justify-content: flex-end;
+    }
+    .btn-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .report-actions {
+      gap: 10px;
+    }
+    .report-actions .btn {
+      padding: 9px 13px;
+      font-size: 13.5px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease), transform 120ms var(--ease);
+    }
+    .btn:hover { text-decoration: none; }
+    .btn:active { transform: translateY(1px); }
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .btn-primary {
+      background: var(--emerald);
+      color: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(4, 120, 87, 0.2), 0 4px 12px -4px rgba(4, 120, 87, 0.4);
+    }
+    .btn-primary:hover {
+      background: var(--emerald-hover);
+      color: #FFFFFF;
+      box-shadow: 0 2px 4px rgba(4, 120, 87, 0.24), 0 6px 16px -4px rgba(4, 120, 87, 0.45);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      border-color: #94A3B8;
+      color: var(--ink);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+      border-color: transparent;
+      padding: 10px 12px;
+    }
+    .btn-ghost:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+    .copy-feedback {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--emerald-text);
+    }
+
+    /* STICKY RIGHT SIDEBAR: LIVE READINESS CARD */
+    .sidebar {
+      position: sticky;
+      top: 78px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .dossier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+    }
+    .dossier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .dossier-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    /* ANIMATED READINESS SCORE RING */
+    .ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .ring-svg-box {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      margin-bottom: 12px;
+    }
+    .ring-svg {
+      width: 118px;
+      height: 118px;
+      transform: rotate(-90deg);
+    }
+    .ring-track {
+      fill: none;
+      stroke: #E2E8F0;
+      stroke-width: 9;
+    }
+    .ring-progress {
+      fill: none;
+      stroke: var(--amber);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 295.31;
+      stroke-dashoffset: 251;
+      transition: stroke-dashoffset 450ms var(--ease), stroke 300ms var(--ease);
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-pct {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .ring-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .dossier-status-text {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+      margin: 0 0 4px;
+    }
+    .dossier-status-hint {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .tone-ready .ring-progress { stroke: var(--emerald); }
+    .tone-ready .dossier-status-text { color: var(--emerald-text); }
+
+    .tone-amber .ring-progress { stroke: var(--amber); }
+    .tone-amber .dossier-status-text { color: var(--amber-text); }
+
+    .tone-hold .ring-progress { stroke: var(--crimson); }
+    .tone-hold .dossier-status-text { color: var(--crimson-text); }
+
+    .dossier-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dossier-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .dossier-label {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .dossier-val {
+      color: var(--ink);
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .dossier-val.val-danger { color: var(--crimson-text); }
+    .dossier-val.val-ok { color: var(--emerald-text); }
+
+    /* 60-MINUTE TIMER CALLOUT */
+    .timer-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+    }
+    .timer-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #FEF3C7;
+      color: var(--amber-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .timer-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+    .timer-body {
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .timer-body strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: var(--amber-text);
+    }
+
+    /* MOBILE COMPACT LIVE READINESS DRAWER */
+    .mobile-dossier {
+      display: none;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+    .mobile-dossier summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      min-height: 48px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .mobile-dossier summary::-webkit-details-marker { display: none; }
+    .mob-sum-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .mob-ring-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .mob-ring-badge.tone-ready { background: var(--emerald-soft); color: var(--emerald-text); border: 1px solid var(--emerald-border); }
+    .mob-ring-badge.tone-amber { background: var(--amber-soft); color: var(--amber-text); border: 1px solid var(--amber-border); }
+    .mob-ring-badge.tone-hold { background: var(--crimson-soft); color: var(--crimson-text); border: 1px solid var(--crimson-border); }
+    .mob-sum-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+    .mob-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+      transition: transform 160ms var(--ease);
+    }
+    .mobile-dossier[open] .mob-chevron {
+      transform: rotate(180deg);
+    }
+    .mobile-dossier-content {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+    }
+
+    /* STEP 4 REPORT: EXECUTIVE CASE ASSESSMENT MEMO */
+    .memo-verdict {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px 22px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+    .memo-verdict.status-green {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald-text);
+    }
+    .memo-verdict.status-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+    .memo-verdict.status-red {
+      background: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson-text);
+    }
+    .memo-verdict-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-xs);
+    }
+    .memo-verdict-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+    .memo-verdict-content {
+      min-width: 0;
+      flex: 1;
+    }
+    .memo-verdict-top {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .memo-stamp {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.85);
+    }
+    .memo-verdict-title {
+      display: block;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      margin-bottom: 5px;
+    }
+    .memo-verdict-body {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .memo-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .memo-meta-cell {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .memo-meta-cell.full {
+      grid-column: 1 / -1;
+    }
+    .memo-meta-key {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    .memo-meta-val {
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .report-section {
+      margin-bottom: 24px;
+    }
+    .report-section:last-child {
+      margin-bottom: 0;
+    }
+    .report-section h3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .sec-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .report-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .report-list li {
+      display: grid;
+      grid-template-columns: 156px minmax(0, 1fr);
+      gap: 12px;
+      align-items: baseline;
+      padding: 12px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .report-list.fix-list li {
+      grid-template-columns: 88px minmax(0, 1fr);
+    }
+    .report-list li:last-child {
+      border-bottom: none;
+    }
+    .ledger-tag {
+      display: flex;
+      align-items: center;
+    }
+    .ledger-text {
+      color: var(--ink);
+    }
+
+    /* SUPPLEMENTARY RESOURCE CARDS */
+    .resources-strip {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .resources-kicker {
+      margin: 0 0 4px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--emerald-text);
+    }
+    .resources-intro {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .resource-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    .resource-card.featured {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+      border-color: var(--emerald-border);
+      box-shadow: 0 4px 16px -8px rgba(4, 120, 87, 0.16);
+    }
+    .resource-price {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--emerald-text);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+    }
+    .resource-card h4 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .resource-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+    .resources-note {
+      margin: 14px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* FOOTER */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 28px 0 36px;
+    }
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+    }
+    .guardrails {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 28px;
+    }
+    .guardrails li {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+    .guardrails strong {
+      color: var(--ink);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1023px) {
+      .workstation {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      .sidebar {
+        display: none;
+      }
+      .mobile-dossier {
+        display: block;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        padding: 0 16px;
+      }
+      .topbar-inner {
+        min-height: 54px;
+        gap: 8px;
+      }
+      .brand-divider,
+      .brand-product {
+        display: none;
+      }
+      .privacy-pill {
+        font-size: 11px;
+        padding: 5px 9px;
+        gap: 5px;
+      }
+      .privacy-pill-long { display: none; }
+      .privacy-pill-short { display: inline; }
+      .memo-verdict {
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px;
+      }
+      .appeals-grid .radio-card {
+        flex-direction: row;
+        align-items: center;
+      }
+      .appeals-grid .radio-card-body {
+        padding-right: 26px;
+      }
+      .hero {
+        padding: 18px 0 14px;
+      }
+      .hero-sub {
+        font-size: 14.5px;
+      }
+      .stepbar {
+        gap: 4px;
+        padding: 4px;
+      }
+      .step-tab {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 4px;
+        padding: 8px 4px;
+        min-height: 54px;
+        font-size: 12px;
+      }
+      .step-tab-label-long { display: none; }
+      .step-tab-label-short { display: inline; }
+      .step-state { display: none; }
+      .workbench-panel {
+        padding: 20px 16px;
+        border-radius: 14px;
+      }
+      .grid-2,
+      .model-grid,
+      .appeals-grid,
+      .memo-meta-grid,
+      .resources-grid,
+      .guardrails,
+      .report-list li,
+      .report-list.fix-list li {
+        grid-template-columns: 1fr;
+      }
+      .report-list li {
+        gap: 6px;
+      }
+      .btn-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-group {
+        width: 100%;
+      }
+      .btn {
+        width: 100%;
+      }
+      .btn-ghost {
+        border-color: var(--border);
+        background: var(--surface-subtle);
+      }
+      .footer-links a {
+        min-height: 44px;
+      }
+    }
+
+    /* PRINT */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        font-size: 11.5pt;
+      }
+      .skip-link,
+      .topbar,
+      .stepbar-wrap,
+      .sidebar,
+      .mobile-dossier,
+      .no-print {
+        display: none !important;
+      }
+      .hero {
+        padding: 0 0 12px;
+      }
+      .workstation {
+        display: block;
+        padding: 0;
+      }
+      .workbench-panel {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .memo-verdict,
+      .memo-meta-cell,
+      .report-list li {
+        break-inside: avoid;
+      }
+      .site-footer {
+        border-top: 1px solid #CBD5E1;
+        padding-top: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-workbench">Skip to triage tool</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/>
+            <circle cx="12" cy="11" r="2.2"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Mapline Ops</span>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-product">GBP Suspension Triage</span>
+        </span>
+      </div>
+      <div class="privacy-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+        <span class="privacy-pill-long">Private &middot; Runs 100% in your browser</span><span class="privacy-pill-short">Private &middot; Local only</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <p class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span>Free Pre-Appeal Diagnostic</p>
+      <h1>Don't burn your one Google appeal before you're ready.</h1>
+      <p class="hero-sub">Spot the exact policy triggers behind your suspension, verify the proof Google expects for your business model, and export a clear action plan—in under 3 minutes.</p>
+      <ul class="hero-trust">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          No Google login required
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Zero data leaves your device
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+          Independent of Google
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="container stepbar-wrap no-print">
+    <nav aria-label="Triage steps">
+      <ol class="stepbar" id="step-tablist" role="tablist" aria-orientation="horizontal">
+        <li role="presentation">
+          <button type="button" class="step-tab active" id="tab-1" role="tab" aria-selected="true" aria-current="step" aria-controls="step-1" onclick="goStep(1, true)">
+            <span class="step-num" id="num-1">1</span>
+            <span class="step-tab-text">
+              <span class="step-tab-label-long">Business Model</span>
+              <span class="step-tab-label-short">Model</span>
+              <span class="step-state" id="state-1"></span>
+            </span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" class="step-tab" id="tab-2" role="tab" aria-selected="false" aria-controls="step-2" onclick="goStep(2, true)">
+            <span class="step-num" id="num-2">2</span>
+            <span class="step-tab-text">
+              <span class="step-tab-label-long">Risk Triggers</span>
+              <span class="step-tab-label-short">Triggers</span>
+              <span class="step-state" id="state-2"></span>
+            </span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" class="step-tab" id="tab-3" role="tab" aria-selected="false" aria-controls="step-3" onclick="goStep(3, true)">
+            <span class="step-num" id="num-3">3</span>
+            <span class="step-tab-text">
+              <span class="step-tab-label-long">Evidence Check</span>
+              <span class="step-tab-label-short">Evidence</span>
+              <span class="step-state" id="state-3"></span>
+            </span>
+          </button>
+        </li>
+        <li role="presentation">
+          <button type="button" class="step-tab" id="tab-4" role="tab" aria-selected="false" aria-controls="step-4" onclick="goStep(4, true)">
+            <span class="step-num" id="num-4">4</span>
+            <span class="step-tab-text">
+              <span class="step-tab-label-long">Action Plan</span>
+              <span class="step-tab-label-short">Plan</span>
+              <span class="step-state" id="state-4"></span>
+            </span>
+          </button>
+        </li>
+      </ol>
+    </nav>
+  </div>
+
+  <main class="container workstation" id="main-workbench">
+    <div class="workbench">
+      <!-- MOBILE COMPACT LIVE READINESS -->
+      <details class="mobile-dossier no-print">
+        <summary>
+          <span class="mob-sum-left">
+            <span class="mob-ring-badge tone-amber" id="mob-score-badge">15%</span>
+            <span class="mob-sum-text" id="mobile-dos-summary" aria-live="polite">Almost Ready &middot; 0 flags &middot; 0/3 proof</span>
+          </span>
+          <svg class="mob-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </summary>
+        <div class="mobile-dossier-content">
+          <div class="tone-amber" id="mob-dos-status" aria-live="polite" aria-atomic="true">
+            <p class="dossier-status-text" id="mob-dos-status-text">Almost Ready</p>
+            <p class="dossier-status-hint" id="mob-dos-status-hint">Gather at least 2 Primary Proof items before appealing.</p>
+          </div>
+          <div class="timer-card">
+            <span class="timer-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+              </svg>
+            </span>
+            <div class="timer-body">
+              <strong>60-Minute Upload Window</strong>
+              Wait to open Google's Appeals Tool until flagged fixes are done and all files are staged in one folder.
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- STEP 1 -->
+      <section class="workbench-panel" id="step-1" role="tabpanel" aria-labelledby="step1-title">
+        <div class="step-header">
+          <div class="step-header-top">
+            <p class="step-kicker">Step 1 of 4</p>
+          </div>
+          <h2 id="step1-title" tabindex="-1">Tell us about your business</h2>
+          <p class="step-desc">Your answers stay strictly in this browser tab. We use your business model to tailor the exact evidence Google looks for.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="text-label" for="bizName">Business Name <span class="label-hint">(as shown on GBP)</span></label>
+            <input type="text" id="bizName" autocomplete="organization" placeholder="e.g., Summit Valley Plumbing LLC" oninput="updateDossier()" />
+          </div>
+          <div class="field">
+            <label class="text-label" for="bizCity">Primary City &amp; State</label>
+            <input type="text" id="bizCity" autocomplete="address-level2" placeholder="e.g., Phoenix, AZ" oninput="updateDossier()" />
+          </div>
+        </div>
+
+        <fieldset class="choice-group">
+          <legend>Which best describes how you serve customers?</legend>
+          <div class="model-grid" id="bizType-grid">
+            <label class="radio-card selected">
+              <input type="radio" name="bizTypeRadio" value="storefront" checked onchange="syncBizType(this.value)" />
+              <span class="radio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
+                  <path d="M5 12v8h14v-8"/><path d="M9 20v-5h6v5"/>
+                </svg>
+              </span>
+              <span class="radio-card-body">
+                <span class="radio-card-title">Storefront / Physical Location</span>
+                <span class="radio-card-sub">Customers visit a permanently signed location in person.</span>
+              </span>
+              <span class="radio-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="bizTypeRadio" value="sab" onchange="syncBizType(this.value)" />
+              <span class="radio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 16V7a1 1 0 0 1 1-1h11v10H3z"/><path d="M15 9h4l2 3v4h-6V9z"/>
+                  <circle cx="7" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/>
+                </svg>
+              </span>
+              <span class="radio-card-body">
+                <span class="radio-card-title">Service-Area Business (SAB)</span>
+                <span class="radio-card-sub">You travel to customers; street address stays hidden.</span>
+              </span>
+              <span class="radio-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="bizTypeRadio" value="hybrid" onchange="syncBizType(this.value)" />
+              <span class="radio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m3 10 9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/>
+                </svg>
+              </span>
+              <span class="radio-card-body">
+                <span class="radio-card-title">Home-Based / Hybrid</span>
+                <span class="radio-card-sub">Residential operating base with or without walk-in hours.</span>
+              </span>
+              <span class="radio-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="bizTypeRadio" value="trades" onchange="syncBizType(this.value)" />
+              <span class="radio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5.6 5.6a1.5 1.5 0 0 0 2.1 2.1l5.6-5.6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.3-2.3z"/>
+                </svg>
+              </span>
+              <span class="radio-card-body">
+                <span class="radio-card-title">Licensed Trades / Contractors</span>
+                <span class="radio-card-sub">HVAC, plumbing, electrical, roofing, or licensed trades.</span>
+              </span>
+              <span class="radio-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="bizTypeRadio" value="multi" onchange="syncBizType(this.value)" />
+              <span class="radio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="9" width="8" height="11" rx="1"/>
+                  <path d="M6 8h2M6 12h2M6 16h2M16 13h2M16 17h2"/>
+                </svg>
+              </span>
+              <span class="radio-card-body">
+                <span class="radio-card-title">Multi-Location / Franchise</span>
+                <span class="radio-card-sub">One branch or franchise location suspended under a brand.</span>
+              </span>
+              <span class="radio-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="bizTypeRadio" value="new_dba" onchange="syncBizType(this.value)" />
+              <span class="radio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.2l5-.7L12 3z"/>
+                </svg>
+              </span>
+              <span class="radio-card-body">
+                <span class="radio-card-title">Newly Registered / DBA</span>
+                <span class="radio-card-sub">New LLC/Corp or brand name operating under a DBA filing.</span>
+              </span>
+              <span class="radio-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </label>
+          </div>
+          <select id="bizType" hidden aria-hidden="true" tabindex="-1" onchange="syncBizType(this.value)">
+            <option value="storefront">Storefront / Physical Location</option>
+            <option value="sab">Service-Area Business (SAB)</option>
+            <option value="hybrid">Home-Based / Hybrid Business</option>
+            <option value="trades">Licensed Trades / Contractors</option>
+            <option value="multi">Multi-Location / Franchise Branch</option>
+            <option value="new_dba">Newly Registered Business / DBA</option>
+          </select>
+        </fieldset>
+
+        <fieldset class="choice-group">
+          <legend>Prior Appeal History</legend>
+          <div class="appeals-grid" id="priorAppeals-grid">
+            <label class="radio-card selected">
+              <input type="radio" name="priorAppealsRadio" value="0" checked onchange="syncPriorAppeals(this.value)" />
+              <span class="radio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 4v17"/><path d="M5 5h12l-2 4 2 4H5"/>
+                </svg>
+              </span>
+              <span class="radio-card-body">
+                <span class="radio-card-title">First Appeal</span>
+                <span class="radio-card-sub">0 prior appeals sent</span>
+              </span>
+              <span class="radio-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="priorAppealsRadio" value="1" onchange="syncPriorAppeals(this.value)" />
+              <span class="radio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/>
+                </svg>
+              </span>
+              <span class="radio-card-body">
+                <span class="radio-card-title">1 Prior Denial</span>
+                <span class="radio-card-sub">Additional Review</span>
+              </span>
+              <span class="radio-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </label>
+
+            <label class="radio-card">
+              <input type="radio" name="priorAppealsRadio" value="2" onchange="syncPriorAppeals(this.value)" />
+              <span class="radio-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+                </svg>
+              </span>
+              <span class="radio-card-body">
+                <span class="radio-card-title">2+ Prior Denials</span>
+                <span class="radio-card-sub">Exhausted caution</span>
+              </span>
+              <span class="radio-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </label>
+          </div>
+          <select id="priorAppeals" hidden aria-hidden="true" tabindex="-1" onchange="syncPriorAppeals(this.value)">
+            <option value="0">First Appeal (0 prior appeals submitted)</option>
+            <option value="1">1 Prior Appeal Denied (preparing Additional Review)</option>
+            <option value="2">2+ Prior Appeals Denied (exhausted-appeal caution)</option>
+          </select>
+        </fieldset>
+
+        <div class="btn-row end">
+          <button type="button" class="btn btn-primary" onclick="goStep(2, true)">
+            Continue to Risk Triggers
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="workbench-panel hidden" id="step-2" role="tabpanel" aria-labelledby="step2-title">
+        <div class="step-header">
+          <div class="step-header-top">
+            <p class="step-kicker">Step 2 of 4</p>
+          </div>
+          <h2 id="step2-title" tabindex="-1">Check for common suspension triggers</h2>
+          <p class="step-desc">Select everything that might apply to your profile. Catching high-risk triggers now prevents an automatic denial when you appeal.</p>
+        </div>
+
+        <div class="field" style="margin-bottom: 20px;">
+          <label class="text-label" for="noticeText">Exact Suspension Notice Wording <span class="label-hint">(Optional)</span></label>
+          <input type="text" id="noticeText" placeholder="e.g., Deceptive content, Quality guidelines, or Suspended due to policy violation" />
+        </div>
+
+        <fieldset class="check-fieldset">
+          <legend class="sr-only">Profile risk flags</legend>
+          <div class="check-list" id="flag-list">
+            <label class="check-item flag-item flag-high">
+              <input type="checkbox" value="name_keywords" onchange="onCheckChange(this)" />
+              <span class="check-body">
+                <span class="check-title"><span class="tag tag-high">High Risk</span>Business Name includes extra keywords, city names, or '24/7'</span>
+                <span class="check-desc">Profile name differs from permanent signage or official legal/DBA registration.</span>
+              </span>
+            </label>
+            <label class="check-item flag-item flag-high">
+              <input type="checkbox" value="sab_address_shown" onchange="onCheckChange(this)" />
+              <span class="check-body">
+                <span class="check-title"><span class="tag tag-high">High Risk</span>Street address is displayed publicly, but customers do NOT visit in person</span>
+                <span class="check-desc">A common trigger for mobile, home-based, and service-area businesses.</span>
+              </span>
+            </label>
+            <label class="check-item flag-item flag-high">
+              <input type="checkbox" value="prohibited_address" onchange="onCheckChange(this)" />
+              <span class="check-body">
+                <span class="check-title"><span class="tag tag-high">High Risk</span>Address is a P.O. Box, UPS/mail-drop store, or unstaffed virtual/coworking office</span>
+                <span class="check-desc">Google requires dedicated, permanently signed, staffed space to display a physical address.</span>
+              </span>
+            </label>
+            <label class="check-item flag-item">
+              <input type="checkbox" value="recent_edits" onchange="onCheckChange(this)" />
+              <span class="check-body">
+                <span class="check-title"><span class="tag tag-med">Medium</span>Suspension happened right after editing name, address, phone, category, or website</span>
+                <span class="check-desc">Core profile edits frequently trigger automated re-verification or suspension.</span>
+              </span>
+            </label>
+            <label class="check-item flag-item flag-high">
+              <input type="checkbox" value="nap_dba_mismatch" onchange="onCheckChange(this)" />
+              <span class="check-body">
+                <span class="check-title"><span class="tag tag-high">High Risk</span>NAP mismatch across website/documents, OR legal entity name differs from DBA</span>
+                <span class="check-desc">e.g., Utility bill shows personal name or LLC name while GBP shows a different brand name without a DBA certificate attached.</span>
+              </span>
+            </label>
+            <label class="check-item flag-item flag-high">
+              <input type="checkbox" value="duplicates" onchange="onCheckChange(this)" />
+              <span class="check-body">
+                <span class="check-title"><span class="tag tag-high">High Risk</span>Duplicate GBP listing exists (or may exist) for the same business/address/phone</span>
+                <span class="check-desc">Multiple listings for one business can trigger suspension of one or all profiles.</span>
+              </span>
+            </label>
+            <label class="check-item flag-item">
+              <input type="checkbox" value="hours_or_users" onchange="onCheckChange(this)" />
+              <span class="check-body">
+                <span class="check-title"><span class="tag tag-med">Medium</span>Hours set to 'Open 24 hours' without 24/7 staff, OR unknown/old agency users have access</span>
+                <span class="check-desc">Unrealistic hours or restricted manager accounts can trigger automated flags.</span>
+              </span>
+            </label>
+            <label class="check-item flag-item">
+              <input type="checkbox" value="cannot_see_profile" onchange="onCheckChange(this)" />
+              <span class="check-body">
+                <span class="check-title"><span class="tag tag-info">Note</span>Cannot view all profile fields while disabled</span>
+                <span class="check-desc">We will note "confirm" items so you rely strictly on your notice email, website, and official documents.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="goStep(1, true)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            Back
+          </button>
+          <button type="button" class="btn btn-primary" onclick="goStep(3, true)">
+            Continue to Evidence Check
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="workbench-panel hidden" id="step-3" role="tabpanel" aria-labelledby="step3-title">
+        <div class="step-header">
+          <div class="step-header-top">
+            <p class="step-kicker">Step 3 of 4</p>
+          </div>
+          <h2 id="step3-title" tabindex="-1">Check the proof you have ready</h2>
+          <p class="step-desc">Select every document or photo you currently have in hand with a matching Business Name and Address. Aim for 3–5 consistent items, including at least two Primary items.</p>
+        </div>
+
+        <fieldset class="check-fieldset">
+          <legend class="sr-only">Available business-type evidence documents</legend>
+          <div class="check-list" id="evidence-list"></div>
+        </fieldset>
+
+        <div class="field" style="margin-top: 22px;">
+          <label class="text-label" for="ownerNotes">Additional Factual Notes <span class="label-hint">(Optional — included in your exported plan)</span></label>
+          <textarea id="ownerNotes" placeholder="e.g., Relocated to Suite 204 on Nov 1; original Case ID 1-2345000038912"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="goStep(2, true)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+            Back
+          </button>
+          <button type="button" class="btn btn-primary" onclick="generateReport(true)">
+            Build My Action Plan
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="workbench-panel hidden" id="step-4" role="tabpanel" aria-labelledby="step4-title">
+        <div class="step-header">
+          <div class="step-header-top">
+            <p class="step-kicker">Step 4 of 4 &middot; Case Assessment Memo</p>
+            <span class="memo-ref" id="memo-ref">Private &middot; Browser Only</span>
+          </div>
+          <h2 id="step4-title" tabindex="-1">Your Pre-Appeal Action Plan</h2>
+          <p class="step-desc">Complete every flagged fix below and stage your files in one folder before opening Google's 60-minute appeal upload window.</p>
+        </div>
+
+        <div id="report-output" aria-live="polite"></div>
+
+        <div class="btn-row report-actions no-print">
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary" onclick="goStep(3, true)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+              Edit Inputs
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="resetWizard()">Reset</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary" onclick="copySummary()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy Summary
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="window.print()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print / PDF
+            </button>
+            <button type="button" class="btn btn-primary" onclick="downloadSummary()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download .TXT
+            </button>
+            <span id="copy-msg" class="copy-feedback" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <aside class="resources-strip no-print" aria-labelledby="resources-title">
+          <p class="resources-kicker" id="resources-title">Optional Resources &middot; Mapline Ops</p>
+          <p class="resources-intro">Your action plan above is free to keep. If you'd like printable worksheets or editable appeal templates built for this exact workflow:</p>
+          <div class="resources-grid">
+            <div class="resource-card">
+              <div>
+                <span class="resource-price">$0 &middot; Free Download</span>
+                <h4>15-Point Pre-Appeal Diagnostic Checklist</h4>
+                <p>A clean printable checklist to double-check every profile field and document before starting Google's 60-minute upload timer.</p>
+              </div>
+              <a class="btn btn-secondary" href="https://brandenkeiffer.gumroad.com/l/gbp-free-diagnostic-checklist?utm_source=web_tool&amp;utm_medium=triage_wizard&amp;utm_campaign=gbp_v1" target="_blank" rel="noopener">Get Free Checklist</a>
+            </div>
+            <div class="resource-card featured">
+              <div>
+                <span class="resource-price">$39 &middot; One-Time</span>
+                <h4>Self-Serve GBP Appeal Prep Kit</h4>
+                <p>Editable appeal templates (including the one recommended above), a business-type evidence matrix, NAP consistency audit, master prep guide, and an offline copy of this tool.</p>
+              </div>
+              <a class="btn btn-primary" href="https://brandenkeiffer.gumroad.com/l/gbp-appeal-prep-kit?utm_source=web_tool&amp;utm_medium=triage_wizard&amp;utm_campaign=gbp_v1" target="_blank" rel="noopener">View $39 Appeal Prep Kit</a>
+            </div>
+          </div>
+          <p class="resources-note">Zero account access: you submit your own appeal directly to Google. Google's appeal process itself is free, and Google decides every appeal. No outcome is guaranteed.</p>
+        </aside>
+      </section>
+    </div>
+
+    <!-- STICKY RIGHT SIDEBAR: LIVE READINESS -->
+    <aside class="sidebar no-print" aria-label="Live readiness score and appeal timer guidance">
+      <section class="dossier-card tone-amber" id="dos-status" aria-live="polite" aria-atomic="true">
+        <div class="dossier-head">
+          <h2 class="dossier-title">Live Readiness</h2>
+          <span class="tag tag-med" id="dos-pill">Almost Ready</span>
+        </div>
+
+        <div class="ring-wrap">
+          <div class="ring-svg-box">
+            <svg class="ring-svg" viewBox="0 0 110 110" aria-hidden="true">
+              <circle class="ring-track" cx="55" cy="55" r="47" />
+              <circle class="ring-progress" id="ring-progress" cx="55" cy="55" r="47" />
+            </svg>
+            <div class="ring-center">
+              <span class="ring-pct" id="ring-pct">15%</span>
+              <span class="ring-sub">Readiness</span>
+            </div>
+          </div>
+          <p class="dossier-status-text" id="dos-status-text">Almost Ready</p>
+          <p class="dossier-status-hint" id="dos-status-hint">Gather at least 2 Primary Proof items before appealing.</p>
+        </div>
+
+        <div class="dossier-rows">
+          <div class="dossier-row">
+            <span class="dossier-label">Business Model</span>
+            <span class="dossier-val" id="dos-model">Storefront</span>
+          </div>
+          <div class="dossier-row">
+            <span class="dossier-label">Prior Appeals</span>
+            <span class="dossier-val" id="dos-appeals">0 (First)</span>
+          </div>
+          <div class="dossier-row">
+            <span class="dossier-label">Risk Triggers</span>
+            <span class="dossier-val" id="dos-flags">0 active</span>
+          </div>
+          <div class="dossier-row">
+            <span class="dossier-label">Primary Proof</span>
+            <span class="dossier-val" id="dos-proof">0 / 3 ready</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="timer-card">
+        <span class="timer-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+          </svg>
+        </span>
+        <div class="timer-body">
+          <strong>60-Minute Upload Window</strong>
+          Google gives you 60 minutes once you start the appeal form. Wait to open it until your fixes are done and every file is staged in one folder.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <span class="footer-brand">Mapline Ops &middot; GBP Suspension Triage</span>
+        <div class="footer-links">
+          <a href="https://brandenkeiffer.gumroad.com/l/gbp-free-diagnostic-checklist?utm_source=web_tool&amp;utm_medium=triage_wizard&amp;utm_campaign=gbp_v1" target="_blank" rel="noopener">Free 15-Point Checklist ($0)</a>
+          <a href="https://brandenkeiffer.gumroad.com/l/gbp-appeal-prep-kit?utm_source=web_tool&amp;utm_medium=triage_wizard&amp;utm_campaign=gbp_v1" target="_blank" rel="noopener">Appeal Prep Kit ($39)</a>
+          <a href="mailto:maplineops@gmail.com">maplineops@gmail.com</a>
+        </div>
+      </div>
+      <ul class="guardrails">
+        <li><strong>Zero account access:</strong> Mapline Ops never asks for your Google login or profile access. You keep full control of your account and submit any appeal yourself.</li>
+        <li><strong>Independent:</strong> Mapline Ops is independent and not affiliated with, endorsed by, or connected to Google or Google Business Profile. Google Business Profile is a trademark of Google LLC.</li>
+        <li><strong>No outcome guarantees:</strong> Google decides every appeal, and we do not promise results. Educational self-serve preparation material, not legal advice.</li>
+        <li><strong>Free official process:</strong> Google's appeal process itself is free.</li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var EVIDENCE_BY_TYPE = {
+        storefront: [
+          { id: "reg", tier: "Primary", filename: "01_Business_Registration_LLC.pdf", label: "Official Business Registration / License", desc: "Secretary of State LLC/Corp filing or city/county business license matching exact GBP name & address." },
+          { id: "util", tier: "Primary", filename: "02_Utility_Bill_Exact_NAP.pdf", label: "Recent Utility Bill (Electric, Water, Gas, Internet, Phone)", desc: "Dated within 60-90 days showing matching Business Name & Street/Suite address." },
+          { id: "sign", tier: "Primary", filename: "03_Exterior_Permanent_Signage.jpg", label: "Permanent Exterior Storefront Signage Photos", desc: "Clear daytime photos of permanent building/door signage, street number, and customer entrance." },
+          { id: "lease", tier: "Supporting", filename: "04_Commercial_Lease_or_Deed.pdf", label: "Signed Commercial Lease or Property Deed", desc: "Address and signature pages confirming commercial occupancy." },
+          { id: "dba", tier: "Supporting", filename: "05_DBA_or_Tax_Letter.pdf", label: "DBA Certificate / IRS EIN or Sales Tax Letter", desc: "Required if your legal entity name differs from your storefront brand name." }
+        ],
+        sab: [
+          { id: "reg", tier: "Primary", filename: "01_Business_Registration_LLC.pdf", label: "State/Local Business Registration or Trade License", desc: "Official entity registration or license matching exact GBP Business Name." },
+          { id: "util", tier: "Primary", filename: "02_Utility_Bill_or_COI_Base_Address.pdf", label: "Utility Bill or Commercial Insurance COI at Base Address", desc: "Verifies real operating base (submitted privately while street address stays hidden on GBP)." },
+          { id: "veh", tier: "Primary", filename: "03_Branded_Vehicle_and_Tools.jpg", label: "Branded Service Vehicle & Equipment Photos", desc: "Permanent vehicle wrap/decals and trade equipment proving mobile field operations." },
+          { id: "dba", tier: "Supporting", filename: "04_DBA_Fictitious_Name_Filing.pdf", label: "DBA / Fictitious Business Name Filing (if applicable)", desc: "Bridges personal/LLC name to your customer-facing brand name." },
+          { id: "supp", tier: "Supporting", filename: "05_Supplier_Invoices_or_Tax_Letter.pdf", label: "Supplier Invoices / Commercial Tax Letter", desc: "Corroborates ongoing local service activity in your claimed service area." }
+        ],
+        hybrid: [
+          { id: "reg", tier: "Primary", filename: "01_LLC_DBA_and_Home_Permit.pdf", label: "LLC/DBA Filing + Home Occupation Permit (if applicable)", desc: "Legally connects your business name to your residential base address." },
+          { id: "util", tier: "Primary", filename: "02_Business_Utility_or_Internet_Bill.pdf", label: "Business Utility, Internet, or Phone Bill", desc: "Shows exact business name (or owner name paired with LLC filing) at base address." },
+          { id: "work", tier: "Supporting", filename: "03_Dedicated_Workspace_Photos.jpg", label: "Dedicated Workspace / Equipment Photos", desc: "Demonstrates real active business operations." },
+          { id: "tax", tier: "Supporting", filename: "04_Tax_Letter_or_Insurance_COI.pdf", label: "IRS EIN Letter or Commercial Insurance COI", desc: "Redact SSN/account numbers; keep business name, address, and date visible." }
+        ],
+        trades: [
+          { id: "lic", tier: "Primary", filename: "01_Active_State_Trade_License.pdf", label: "Active State Contractor / Trade License", desc: "Current (unexpired) license matching exact GBP business name and base address." },
+          { id: "reg", tier: "Primary", filename: "02_Business_Registration_LLC.pdf", label: "Official Business Registration / DBA Filing", desc: "Secretary of State filing linking legal entity to licensed trade name." },
+          { id: "coi", tier: "Primary", filename: "03_Commercial_Insurance_COI.pdf", label: "Commercial General Liability COI & Bond", desc: "Current insurance certificate showing matching insured name and address." },
+          { id: "veh", tier: "Supporting", filename: "04_Branded_Work_Truck_and_Tools.jpg", label: "Branded Work Truck / Van & Trade Equipment", desc: "Clear photos of branded commercial vehicle and job-site tools." },
+          { id: "util", tier: "Supporting", filename: "05_Utility_Bill_Exact_NAP.pdf", label: "Recent Utility Bill at Base Address", desc: "Dated within 60-90 days matching business/owner name and base address." }
+        ],
+        multi: [
+          { id: "lease", tier: "Primary", filename: "01_Branch_Lease_and_Utility_Bill.pdf", label: "Branch-Specific Lease & Recent Utility Bill", desc: "Must show the suspended branch's exact street address (not corporate HQ)." },
+          { id: "fran", tier: "Primary", filename: "02_Franchise_Auth_or_Local_License.pdf", label: "Franchise Authorization / Local Branch License", desc: "Connects the specific local branch address to the brand." },
+          { id: "sign", tier: "Primary", filename: "03_Branch_Exterior_Signage.jpg", label: "Branch Permanent Exterior Signage Photos", desc: "Shows permanent signage and street number at the specific branch." },
+          { id: "web", tier: "Supporting", filename: "04_Location_Page_NAP_Screenshot.pdf", label: "Dedicated Location Webpage & Direct Branch Phone Proof", desc: "Shows unique branch URL and direct local phone number." }
+        ],
+        new_dba: [
+          { id: "reg", tier: "Primary", filename: "01_Certificate_of_Formation_and_DBA.pdf", label: "Certificate of Formation + Official DBA Filing", desc: "Bridges newly registered legal entity and customer-facing brand name." },
+          { id: "ein", tier: "Primary", filename: "02_IRS_EIN_Confirmation_Letter.pdf", label: "IRS EIN Confirmation Letter (CP-575 / 147C)", desc: "Official tax registration showing business name and address (redact EIN digits if desired)." },
+          { id: "util", tier: "Primary", filename: "03_First_Utility_Bill_or_Signed_Lease.pdf", label: "First Utility Bill or Signed Lease", desc: "Confirms active physical or base-address occupancy." },
+          { id: "proof", tier: "Supporting", filename: "04_Signage_or_Equipment_Photos.jpg", label: "Permanent Signage (Storefront) or Branded Equipment (SAB)", desc: "Confirms the business is genuinely open and serving customers (not 'coming soon')." }
+        ]
+      };
+
+      var FLAG_FIXES = {
+        name_keywords: {
+          severity: "HIGH",
+          trigger: "Business Name keyword stuffing / signage mismatch",
+          fix: "Update your GBP Business Name to match your permanent signage and legal/DBA registration verbatim. Remove added city names, service keywords, phone numbers, or '24/7' modifiers."
+        },
+        sab_address_shown: {
+          severity: "HIGH",
+          trigger: "Service-Area Business displaying a residential or non-walk-in street address",
+          fix: "Clear/hide your street address in GBP settings and define realistic service areas (within ~2 hours' driving distance) before appealing."
+        },
+        prohibited_address: {
+          severity: "HIGH",
+          trigger: "Prohibited address type (P.O. Box, mail-drop, or unstaffed virtual/coworking office)",
+          fix: "Remove the P.O. Box or virtual office address. You must either operate from a dedicated, staffed, permanently signed physical office OR convert to a compliant Service-Area Business using your legitimate base address (hidden publicly)."
+        },
+        recent_edits: {
+          severity: "MEDIUM",
+          trigger: "Core profile edit triggered automated verification/suspension",
+          fix: "Verify every edited field is 100% guideline-compliant, prepare official proof of the updated detail (e.g., new lease/utility bill for a move, DBA filing for a name update), and use Template 3 (Post-Edit Trigger)."
+        },
+        nap_dba_mismatch: {
+          severity: "HIGH",
+          trigger: "NAP mismatch across website/documents or unbridged Legal Name vs. DBA",
+          fix: "Compare your business name, address, and phone across your profile, website, and documents line by line (the $39 Appeal Prep Kit includes a NAP Consistency Audit sheet for this). Align your website footer/contact page with your profile and attach your official DBA / Fictitious Business Name certificate if your legal entity differs from your brand name."
+        },
+        duplicates: {
+          severity: "HIGH",
+          trigger: "Potential duplicate GBP profile at the same address or phone number",
+          fix: "Search Google Maps for your business name, street address, and phone number. Identify any duplicate profiles and note them honestly so you are not appealing a duplicate listing."
+        },
+        hours_or_users: {
+          severity: "MEDIUM",
+          trigger: "Unrealistic '24 hours' setting or unknown/restricted connected user accounts",
+          fix: "Set realistic staffed business hours and check 'People and access' to remove old agencies or unknown managers."
+        },
+        cannot_see_profile: {
+          severity: "INFO",
+          trigger: "Dashboard fields partially or fully inaccessible while disabled",
+          fix: "CONFIRM ITEM: Rely strictly on your suspension email, prior screenshots, website, and official documents. Never guess or invent profile facts in your appeal."
+        }
+      };
+
+      var TYPE_LABELS = {
+        storefront: "Storefront / Physical Location",
+        sab: "Service-Area Business (SAB)",
+        hybrid: "Home-Based / Hybrid Business",
+        trades: "Licensed Trades / Contractors",
+        multi: "Multi-Location / Franchise Branch",
+        new_dba: "Newly Registered Business / DBA"
+      };
+
+      var SHORT_TYPE_LABELS = {
+        storefront: "Storefront",
+        sab: "Service-Area (SAB)",
+        hybrid: "Home / Hybrid",
+        trades: "Licensed Trades",
+        multi: "Multi-Location",
+        new_dba: "New Entity / DBA"
+      };
+
+      var RING_CIRCUMFERENCE = 2 * Math.PI * 47; // 295.3097
+      var lastPlainSummary = "";
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function markSelectedCards(containerId, radioName, value) {
+        var container = document.getElementById(containerId);
+        if (!container) return;
+        var cards = container.querySelectorAll(".radio-card");
+        for (var i = 0; i < cards.length; i++) {
+          var inp = cards[i].querySelector("input[name='" + radioName + "']");
+          var isSel = inp && inp.value === value;
+          cards[i].classList.toggle("selected", isSel);
+          if (inp && isSel && !inp.checked) inp.checked = true;
+        }
+      }
+
+      window.syncBizType = function (val) {
+        var sel = document.getElementById("bizType");
+        if (sel.value !== val) sel.value = val;
+        markSelectedCards("bizType-grid", "bizTypeRadio", val);
+        window.renderEvidenceInputs();
+        window.updateDossier();
+      };
+
+      window.syncPriorAppeals = function (val) {
+        var sel = document.getElementById("priorAppeals");
+        if (sel.value !== val) sel.value = val;
+        markSelectedCards("priorAppeals-grid", "priorAppealsRadio", val);
+        window.updateDossier();
+      };
+
+      window.onCheckChange = function (cb) {
+        var row = cb.closest(".check-item");
+        if (row) row.classList.toggle("checked", cb.checked);
+        window.updateDossier();
+      };
+
+      function computeReadinessMetrics() {
+        var bizType = document.getElementById("bizType").value;
+        var priorAppeals = document.getElementById("priorAppeals").value;
+        var evCatalog = EVIDENCE_BY_TYPE[bizType] || EVIDENCE_BY_TYPE.storefront;
+
+        var totalFlags = 0;
+        var highFlags = 0;
+        var medFlags = 0;
+        var flagBoxes = document.querySelectorAll("#flag-list input[type='checkbox']");
+        for (var i = 0; i < flagBoxes.length; i++) {
+          if (flagBoxes[i].checked) {
+            totalFlags++;
+            var f = FLAG_FIXES[flagBoxes[i].value];
+            if (f && f.severity === "HIGH") highFlags++;
+            else if (f && f.severity === "MEDIUM") medFlags++;
+          }
+        }
+
+        var primaryTotal = 0;
+        var primaryHave = 0;
+        var suppTotal = 0;
+        var suppHave = 0;
+        var checkedEv = {};
+        var evBoxes = document.querySelectorAll("#evidence-list input[type='checkbox']");
+        for (var j = 0; j < evBoxes.length; j++) {
+          if (evBoxes[j].checked) checkedEv[evBoxes[j].value] = true;
+        }
+        for (var k = 0; k < evCatalog.length; k++) {
+          if (evCatalog[k].tier === "Primary") {
+            primaryTotal++;
+            if (checkedEv[evCatalog[k].id]) primaryHave++;
+          } else {
+            suppTotal++;
+            if (checkedEv[evCatalog[k].id]) suppHave++;
+          }
+        }
+
+        // Deterministic score (0–100) aligned with status
+        var score = 15;
+        if (primaryTotal > 0) score += Math.round((primaryHave / primaryTotal) * 65);
+        if (suppTotal > 0) score += Math.round((suppHave / suppTotal) * 20);
+        else score += 20;
+        score -= (highFlags * 25 + medFlags * 10);
+        if (highFlags > 0 && score > 35) score = 35;
+        if (score < 5) score = 5;
+        if (score > 100) score = 100;
+
+        var tone = "tone-ready";
+        var pillText = "Ready";
+        var pillClass = "tag tag-ok";
+        var label = "Ready to Assemble Packet";
+        var hint = "No high-risk triggers and strong primary proof in hand.";
+
+        if (highFlags > 0) {
+          tone = "tone-hold";
+          pillText = "Hold";
+          pillClass = "tag tag-high";
+          label = "Hold — Fix High-Risk Triggers";
+          hint = "Resolve " + highFlags + " high-risk flag" + (highFlags > 1 ? "s" : "") + " before opening Google's appeal form.";
+        } else if (primaryHave < 2) {
+          tone = "tone-amber";
+          pillText = "Almost Ready";
+          pillClass = "tag tag-med";
+          label = "Almost Ready";
+          hint = "Gather at least 2 Primary Proof items before appealing.";
+        }
+
+        return {
+          bizType: bizType,
+          priorAppeals: priorAppeals,
+          totalFlags: totalFlags,
+          highFlags: highFlags,
+          primaryTotal: primaryTotal,
+          primaryHave: primaryHave,
+          score: score,
+          tone: tone,
+          pillText: pillText,
+          pillClass: pillClass,
+          label: label,
+          hint: hint
+        };
+      }
+
+      window.updateDossier = function () {
+        var m = computeReadinessMetrics();
+        var shortModel = SHORT_TYPE_LABELS[m.bizType] || m.bizType;
+
+        document.getElementById("dos-model").textContent = shortModel;
+        document.getElementById("dos-appeals").textContent =
+          m.priorAppeals === "0" ? "0 (First)" : (m.priorAppeals === "1" ? "1 denied" : "2+ denied");
+        var flagsEl = document.getElementById("dos-flags");
+        flagsEl.textContent = m.totalFlags === 0 ? "0 active" : (m.totalFlags + " active (" + m.highFlags + " high)");
+        flagsEl.classList.toggle("val-danger", m.highFlags > 0);
+        flagsEl.classList.toggle("val-ok", m.totalFlags === 0);
+
+        var proofEl = document.getElementById("dos-proof");
+        proofEl.textContent = m.primaryHave + " / " + m.primaryTotal + " ready";
+        proofEl.classList.toggle("val-ok", m.primaryHave >= 2);
+
+        // Update animated SVG Readiness Ring
+        var ringEl = document.getElementById("ring-progress");
+        var pctEl = document.getElementById("ring-pct");
+        if (ringEl) {
+          var offset = RING_CIRCUMFERENCE * (1 - m.score / 100);
+          ringEl.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+          ringEl.style.strokeDashoffset = String(offset);
+        }
+        if (pctEl) pctEl.textContent = m.score + "%";
+
+        var dosCard = document.getElementById("dos-status");
+        if (dosCard) {
+          dosCard.classList.remove("tone-hold", "tone-amber", "tone-ready");
+          dosCard.classList.add(m.tone);
+        }
+        var dosPill = document.getElementById("dos-pill");
+        if (dosPill) {
+          dosPill.className = m.pillClass;
+          dosPill.textContent = m.pillText;
+        }
+        document.getElementById("dos-status-text").textContent = m.label;
+        document.getElementById("dos-status-hint").textContent = m.hint;
+
+        // Update mobile compact readiness bar
+        var mobBadge = document.getElementById("mob-score-badge");
+        if (mobBadge) {
+          mobBadge.classList.remove("tone-hold", "tone-amber", "tone-ready");
+          mobBadge.classList.add(m.tone);
+          mobBadge.textContent = m.score + "%";
+        }
+        var mobCard = document.getElementById("mob-dos-status");
+        if (mobCard) {
+          mobCard.classList.remove("tone-hold", "tone-amber", "tone-ready");
+          mobCard.classList.add(m.tone);
+        }
+        document.getElementById("mob-dos-status-text").textContent = m.label;
+        document.getElementById("mob-dos-status-hint").textContent = m.hint;
+
+        var mobSum = document.getElementById("mobile-dos-summary");
+        if (mobSum) {
+          mobSum.textContent = m.pillText + " · " + m.totalFlags + " flags · " + m.primaryHave + "/" + m.primaryTotal + " proof";
+        }
+      };
+
+      window.renderEvidenceInputs = function () {
+        var type = document.getElementById("bizType").value;
+        var items = EVIDENCE_BY_TYPE[type] || EVIDENCE_BY_TYPE.storefront;
+        var container = document.getElementById("evidence-list");
+        var html = "";
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var tierTag = it.tier === "Primary"
+            ? '<span class="tag tag-ok">Primary</span>'
+            : '<span class="tag tag-info">Supporting</span>';
+          html += '<label class="check-item">' +
+            '<input type="checkbox" name="ev_item" value="' + escapeHtml(it.id) + '" onchange="onCheckChange(this)" />' +
+            '<span class="check-body">' +
+            '<span class="check-title">' + tierTag + escapeHtml(it.label) + '</span>' +
+            '<span class="check-desc">Recommended file: <code>' + escapeHtml(it.filename) + '</code> &mdash; ' + escapeHtml(it.desc) + '</span>' +
+            '</span></label>';
+        }
+        container.innerHTML = html;
+      };
+
+      function setActiveTab(n, moveFocus) {
+        for (var i = 1; i <= 4; i++) {
+          document.getElementById("step-" + i).classList.toggle("hidden", i !== n);
+          var tab = document.getElementById("tab-" + i);
+          var numEl = document.getElementById("num-" + i);
+          tab.classList.toggle("active", i === n);
+          tab.setAttribute("aria-selected", i === n ? "true" : "false");
+          if (i === n) {
+            tab.setAttribute("aria-current", "step");
+          } else {
+            tab.removeAttribute("aria-current");
+          }
+          if (i < n) {
+            tab.classList.add("done");
+            if (numEl) numEl.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+            var st = document.getElementById("state-" + i);
+            if (st) st.textContent = "Done";
+          } else {
+            if (numEl && !tab.classList.contains("done")) numEl.textContent = String(i);
+          }
+        }
+        if (moveFocus) {
+          var heading = document.getElementById("step" + n + "-title");
+          if (heading) heading.focus({ preventScroll: true });
+        }
+      }
+
+      function scrollToWorkstation() {
+        var bar = document.querySelector(".stepbar-wrap");
+        if (bar && window.scrollY > bar.offsetTop) {
+          window.scrollTo({ top: Math.max(0, bar.offsetTop - 72), behavior: "auto" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+      }
+
+      window.goStep = function (n, moveFocus) {
+        if (n === 4) {
+          window.generateReport(moveFocus);
+          return;
+        }
+        setActiveTab(n, !!moveFocus);
+        scrollToWorkstation();
+      };
+
+      window.generateReport = function (moveFocus) {
+        var bizName = document.getElementById("bizName").value.trim() || "[FILL IN: Business Name]";
+        var bizCity = document.getElementById("bizCity").value.trim() || "[FILL IN: City, State]";
+        var bizType = document.getElementById("bizType").value;
+        var priorAppeals = document.getElementById("priorAppeals").value;
+        var noticeText = document.getElementById("noticeText").value.trim() || "Not provided (confirm exact wording from Google suspension email).";
+        var ownerNotes = document.getElementById("ownerNotes").value.trim();
+
+        var checkedFlags = [];
+        var flagBoxes = document.querySelectorAll("#flag-list input[type='checkbox']");
+        for (var i = 0; i < flagBoxes.length; i++) {
+          if (flagBoxes[i].checked) checkedFlags.push(flagBoxes[i].value);
+        }
+
+        var evCatalog = EVIDENCE_BY_TYPE[bizType] || EVIDENCE_BY_TYPE.storefront;
+        var checkedEvIds = {};
+        var evBoxes = document.querySelectorAll("#evidence-list input[type='checkbox']");
+        for (var j = 0; j < evBoxes.length; j++) {
+          if (evBoxes[j].checked) checkedEvIds[evBoxes[j].value] = true;
+        }
+
+        var haveEv = [];
+        var missingEv = [];
+        var primaryHave = 0;
+        for (var k = 0; k < evCatalog.length; k++) {
+          var item = evCatalog[k];
+          if (checkedEvIds[item.id]) {
+            haveEv.push(item);
+            if (item.tier === "Primary") primaryHave++;
+          } else {
+            missingEv.push(item);
+          }
+        }
+
+        var highFlags = 0;
+        for (var f = 0; f < checkedFlags.length; f++) {
+          if (FLAG_FIXES[checkedFlags[f]] && FLAG_FIXES[checkedFlags[f]].severity === "HIGH") {
+            highFlags++;
+          }
+        }
+
+        var metrics = computeReadinessMetrics();
+
+        // Determine readiness status (100% preserved deterministic logic)
+        var statusClass = "status-green";
+        var statusStamp = "READY";
+        var statusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>';
+        var statusTitle = "READY TO DRAFT & PREPARE PACKET";
+        var statusMsg = "You have no critical unresolved policy flags selected and at least 2 Primary Proof documents ready. Finish naming your files in one folder, complete your appeal template, and submit carefully within the 60-minute window.";
+
+        if (highFlags > 0) {
+          statusClass = "status-red";
+          statusStamp = "HOLD";
+          statusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+          statusTitle = "HOLD — FIX " + highFlags + " HIGH-RISK PROFILE TRIGGER(S) BEFORE APPEALING";
+          statusMsg = "Do NOT open Google's Appeals Tool yet. Resolving the high-risk triggers below before submitting prevents avoidable automated denials.";
+        } else if (primaryHave < 2) {
+          statusClass = "status-amber";
+          statusStamp = "ALMOST READY";
+          statusIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+          statusTitle = "ALMOST READY — GATHER AT LEAST 2 PRIMARY PROOF DOCUMENTS FIRST";
+          statusMsg = "You currently have " + primaryHave + " Primary Proof item(s) checked. Gather at least 2–3 strong matching primary documents before starting Google's 60-minute upload timer.";
+        }
+
+        // Recommend template (100% preserved deterministic logic)
+        var recTemplate = "Template 1: Storefront / Physical Location Suspension";
+        if (priorAppeals === "1" || priorAppeals === "2") {
+          recTemplate = "Template 4: Second-Chance / Additional Review Escalation";
+        } else if (checkedFlags.indexOf("recent_edits") !== -1) {
+          recTemplate = "Template 3: Post-Edit or Verification Trigger Suspension";
+        } else if (bizType === "sab" || bizType === "hybrid" || bizType === "trades") {
+          recTemplate = "Template 2: Service-Area Business (SAB) Suspension";
+        }
+
+        var priorLabel = priorAppeals === "0"
+          ? "First appeal (0 prior)"
+          : (priorAppeals === "1" ? "1 prior denial" : "2+ prior denials");
+
+        var now = new Date();
+        var isoDate = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+        var memoRef = document.getElementById("memo-ref");
+        if (memoRef) memoRef.textContent = "Generated " + isoDate + " · Private Browser Session";
+
+        var html = "";
+        html += '<div class="memo-verdict ' + statusClass + '">' +
+          '<span class="memo-verdict-icon" aria-hidden="true">' + statusIcon + '</span>' +
+          '<div class="memo-verdict-content">' +
+          '<div class="memo-verdict-top">' +
+          '<span class="memo-stamp">Status: ' + escapeHtml(statusStamp) + '</span>' +
+          '<span class="memo-stamp">Readiness: ' + metrics.score + '%</span>' +
+          '</div>' +
+          '<strong class="memo-verdict-title">' + escapeHtml(statusTitle) + '</strong>' +
+          '<p class="memo-verdict-body">' + escapeHtml(statusMsg) + '</p>' +
+          '</div></div>';
+
+        if (priorAppeals === "2") {
+          html += '<div class="memo-verdict status-amber">' +
+            '<span class="memo-verdict-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>' +
+            '<div class="memo-verdict-content">' +
+            '<div class="memo-verdict-top"><span class="memo-stamp">Exhausted-Appeal Caution</span></div>' +
+            '<strong class="memo-verdict-title">2+ Prior Denials Recorded</strong>' +
+            '<p class="memo-verdict-body">Multiple prior denials usually indicate either an unresolved core eligibility issue (e.g., online-only business, P.O. Box/virtual office, unverified DBA) or incomplete primary proof. Confirm your business fully meets Google&#39;s Business Profile eligibility guidelines before investing further time or asking for help in the Google Business Profile Help Community (never post documents or document links publicly).</p>' +
+            '</div></div>';
+        }
+
+        html += '<div class="memo-meta-grid">' +
+          '<div class="memo-meta-cell"><span class="memo-meta-key">Business</span><span class="memo-meta-val"><strong>' + escapeHtml(bizName) + '</strong> &middot; ' + escapeHtml(bizCity) + '</span></div>' +
+          '<div class="memo-meta-cell"><span class="memo-meta-key">Business Model</span><span class="memo-meta-val">' + escapeHtml(TYPE_LABELS[bizType] || bizType) + '</span></div>' +
+          '<div class="memo-meta-cell"><span class="memo-meta-key">Prior Appeals</span><span class="memo-meta-val">' + escapeHtml(priorLabel) + '</span></div>' +
+          '<div class="memo-meta-cell"><span class="memo-meta-key">Recommended Template</span><span class="memo-meta-val"><strong>' + escapeHtml(recTemplate) + '</strong></span></div>' +
+          '<div class="memo-meta-cell full"><span class="memo-meta-key">Suspension Notice Wording</span><span class="memo-meta-val">' + escapeHtml(noticeText) + '</span></div>' +
+          '</div>';
+
+        html += '<div class="report-section"><h3><span>1. Trigger Diagnosis &amp; Pre-Appeal Fix Plan</span><span class="sec-meta">' + checkedFlags.length + ' flagged</span></h3><ul class="report-list fix-list">';
+        if (checkedFlags.length === 0) {
+          html += '<li><span class="ledger-tag"><span class="tag tag-ok">Clear</span></span><span class="ledger-text">No common policy red flags were selected. Still compare your business name, address, and phone across your profile, website, and documents to confirm zero subtle mismatches.</span></li>';
+        } else {
+          for (var m = 0; m < checkedFlags.length; m++) {
+            var info = FLAG_FIXES[checkedFlags[m]];
+            if (!info) continue;
+            var tagCls = info.severity === "HIGH" ? "tag-high" : (info.severity === "MEDIUM" ? "tag-med" : "tag-info");
+            html += '<li><span class="ledger-tag"><span class="tag ' + tagCls + '">' + info.severity + '</span></span><span class="ledger-text"><strong>' + escapeHtml(info.trigger) + ':</strong> ' + escapeHtml(info.fix) + '</span></li>';
+          }
+        }
+        html += '</ul></div>';
+
+        html += '<div class="report-section"><h3><span>2. Tailored Evidence Packet Checklist</span><span class="sec-meta">' + haveEv.length + ' of ' + evCatalog.length + ' ready</span></h3><ul class="report-list">';
+        for (var h = 0; h < haveEv.length; h++) {
+          html += '<li><span class="ledger-tag"><span class="tag tag-ok">Ready</span></span><span class="ledger-text"><code>' + escapeHtml(haveEv[h].filename) + '</code> &mdash; ' + escapeHtml(haveEv[h].label) + '</span></li>';
+        }
+        for (var g = 0; g < missingEv.length; g++) {
+          var missCls = missingEv[g].tier === "Primary" ? "tag-high" : "tag-med";
+          html += '<li><span class="ledger-tag"><span class="tag ' + missCls + '">Gather &middot; ' + missingEv[g].tier + '</span></span><span class="ledger-text"><code>' + escapeHtml(missingEv[g].filename) + '</code> &mdash; ' + escapeHtml(missingEv[g].label) + '</span></li>';
+        }
+        html += '</ul></div>';
+
+        if (ownerNotes) {
+          html += '<div class="report-section"><h3><span>3. Factual Notes</span></h3><p style="font-size:14px;margin:0;color:var(--ink);">' + escapeHtml(ownerNotes) + '</p></div>';
+        }
+
+        document.getElementById("report-output").innerHTML = html;
+
+        // Build plain-text summary (100% preserved structure & disclaimers)
+        var lines = [];
+        lines.push("================================================================================");
+        lines.push("MAPLINE OPS — GBP SUSPENSION PRE-APPEAL TRIAGE SUMMARY (Free Web Tool)");
+        lines.push("================================================================================");
+        lines.push("DISCLAIMERS:");
+        lines.push("- Mapline Ops is not affiliated with, endorsed by, or sponsored by Google LLC.");
+        lines.push("  Google Business Profile is a trademark of Google LLC.");
+        lines.push("- No guarantee of reinstatement or approval. Google LLC makes all final");
+        lines.push("  reinstatement decisions. Educational self-serve material, not legal advice.");
+        lines.push("- Zero account access required: never share your Google login credentials.");
+        lines.push("- Google's appeal process itself is free.");
+        lines.push("- Mapline Ops is independent and not affiliated with, endorsed by, or connected");
+        lines.push("  to Google or Google Business Profile.");
+        lines.push("");
+        lines.push("READINESS STATUS: " + statusTitle);
+        lines.push(statusMsg);
+        if (priorAppeals === "2") {
+          lines.push("CAUTION: 2+ prior denials detected. Verify core Google eligibility before appealing again. Privacy: never post documents or document links publicly; submit evidence only through Google's official appeal/reinstatement form or a private channel if Google Support requests it.");
+        }
+        lines.push("");
+        lines.push("1. CASE SNAPSHOT");
+        lines.push("- Business: " + bizName + " (" + bizCity + ")");
+        lines.push("- Business Model: " + (TYPE_LABELS[bizType] || bizType));
+        lines.push("- Prior Appeals: " + priorAppeals);
+        lines.push("- Suspension Notice: " + noticeText);
+        lines.push("- Recommended Template: " + recTemplate + " (editable versions are included in the $39 Appeal Prep Kit)");
+        lines.push("");
+        lines.push("2. PRE-APPEAL FIX CHECKLIST");
+        if (checkedFlags.length === 0) {
+          lines.push("- [ ] Confirm NAP consistency across GBP, website, and official documents.");
+        } else {
+          for (var p = 0; p < checkedFlags.length; p++) {
+            var fi = FLAG_FIXES[checkedFlags[p]];
+            if (fi) lines.push("- [ ] [" + fi.severity + "] " + fi.trigger + " -> " + fi.fix);
+          }
+        }
+        lines.push("");
+        lines.push("3. EVIDENCE PACKET CHECKLIST (PREPARE IN ONE FOLDER BEFORE 60-MIN TIMER)");
+        for (var q = 0; q < haveEv.length; q++) {
+          lines.push("- [x] READY: " + haveEv[q].filename + " (" + haveEv[q].label + ")");
+        }
+        for (var r = 0; r < missingEv.length; r++) {
+          lines.push("- [ ] GATHER (" + missingEv[r].tier + "): " + missingEv[r].filename + " (" + missingEv[r].label + ")");
+        }
+        if (ownerNotes) {
+          lines.push("");
+          lines.push("4. OWNER NOTES");
+          lines.push(ownerNotes);
+        }
+        lines.push("");
+        lines.push("================================================================================");
+        lastPlainSummary = lines.join("\n");
+
+        setActiveTab(4, !!moveFocus);
+        window.updateDossier();
+        scrollToWorkstation();
+      };
+
+      function showActionMsg(text) {
+        var msgEl = document.getElementById("copy-msg");
+        if (!msgEl) return;
+        msgEl.textContent = text;
+        setTimeout(function () { msgEl.textContent = ""; }, 2800);
+      }
+
+      window.downloadSummary = function () {
+        if (!lastPlainSummary) window.generateReport();
+        var blob = new Blob([lastPlainSummary], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "Mapline_Ops_GBP_Triage_Summary.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showActionMsg("Downloaded .TXT");
+      };
+
+      window.copySummary = function () {
+        if (!lastPlainSummary) window.generateReport();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastPlainSummary).then(function () {
+            showActionMsg("Copied to clipboard");
+          });
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = lastPlainSummary;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showActionMsg("Copied to clipboard");
+        }
+      };
+
+      window.resetWizard = function () {
+        document.getElementById("bizName").value = "";
+        document.getElementById("bizCity").value = "";
+        window.syncBizType("storefront");
+        window.syncPriorAppeals("0");
+        document.getElementById("noticeText").value = "";
+        document.getElementById("ownerNotes").value = "";
+        var cbs = document.querySelectorAll("input[type='checkbox']");
+        for (var i = 0; i < cbs.length; i++) {
+          cbs[i].checked = false;
+          var row = cbs[i].closest(".check-item");
+          if (row) row.classList.remove("checked");
+        }
+        for (var j = 1; j <= 4; j++) {
+          document.getElementById("tab-" + j).classList.remove("done");
+          var numEl = document.getElementById("num-" + j);
+          if (numEl) numEl.textContent = String(j);
+          var st = document.getElementById("state-" + j);
+          if (st) st.textContent = "";
+        }
+        window.updateDossier();
+        window.goStep(1, true);
+      };
+
+      // WAI-ARIA keyboard navigation for step tablist
+      var tablist = document.getElementById("step-tablist");
+      if (tablist) {
+        tablist.addEventListener("keydown", function (e) {
+          var tabs = tablist.querySelectorAll("[role='tab']");
+          var idx = -1;
+          for (var i = 0; i < tabs.length; i++) {
+            if (tabs[i] === document.activeElement) { idx = i; break; }
+          }
+          if (idx === -1) return;
+          var next = -1;
+          if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = tabs.length - 1;
+          if (next !== -1) {
+            e.preventDefault();
+            tabs[next].focus();
+            window.goStep(next + 1, false);
+          }
+        });
+      }
+
+      // Initialize on load
+      window.renderEvidenceInputs();
+      window.updateDossier();
+    })();
+  </script>
+</body>
+</html>
